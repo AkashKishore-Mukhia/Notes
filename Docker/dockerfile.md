@@ -1,6 +1,6 @@
 # Dockerfile
 
-```python
+```dockerfile
 # start by basing this image on another image
 FROM node
 
