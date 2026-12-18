@@ -1,0 +1,161 @@
+# Polymorphism
+
+## overloading
+If we have two methods with same method name but different argument types, then we can say the methods are overloaded.
+- In overloading method resolution is alway based on the referance type by the compiler.
+
+## automatic promotion in overloading
+- If compiler try to perform method resolution for overloaded methods, it first try argument promotion if there are a valid promotion before raising any CE:
+
+```java
+public class Test {
+    public static void m1(int a) {
+      System.out.println(a);
+    }
+    public static void m1(float a) {
+      System.out.println(a);
+    }
+    
+    public static void main (String[] args) {
+      Test t = new Test();
+      t.m1(10);
+      t.m1(10.5f);
+      t.m1('a');
+    }
+}
+// output: 
+// 10
+// 10.5
+// 97
+```
+`Note:` if multiple method is a candiate of a automatic argument promotion the child class object will get the first priority if the arugments are with parent child relation, otherwise if there is not relation will get a CE:\
+In method overloading method resolution is always based on referance type but not runtime object.
+
+## method overriding
+- In overriding method resolution is taken care by JVM(aka runtime polymorphism).
+- co-variant return type is allowed in 1.4 v,
+- co-variant return type applicable only for object, for pre-emtive type it's not allowed.
+- co-variant return type only parent and class object relation is applicable in return type as well.
+- While performing overriding we can't reduce the scope of modifier but increasing the modifier scope is allowed.(Child class cannot reduce the accessibility of a method that the parent class already exposes.)
+- If child class method throws any exception, compulsary the parent class should throw same or child's parent class exception.
+
+### Static method rules.
+- Static to non-static method overriding is not allowed, if both the methods are static then it's called method hidding but not method overriding.
+```java
+class parent {
+  static void m1() {
+    System.out.println("parent");
+  }
+}
+
+class child extends parent {
+  void m1() {
+    System.out.println("child");
+  }
+}
+
+// Exit 1
+// Main.java:12: error: m1() in child cannot override m1() in parent
+//   void m1() {
+//        ^
+//   overridden method is static
+
+```
+- In method hidding, method resolution is based on reference type by the compiler. But in overriding method resolution is based on runtime object by the JVM.
+```java
+class parent {
+  static void m1() {
+    System.out.println("parent");
+  }
+}
+
+class child extends parent {
+  static void m1() {
+    System.out.println("child");
+  }
+}
+
+
+public class Main {
+    public static void main(String[] args) {
+      parent p = new child();
+      p.m1();
+    }
+}
+
+//parent
+```
+
+
+### Overriding wrt var-args
+- If we extends a var-arg method with normal method, that's actually method overloading but not overriding.
+```java
+class Test {
+  // variable length argument method
+   public static void var_args(int... nums) {
+      for(int num : nums) System.out.println(num);
+    }
+}
+
+public class Main extends Test{
+
+    // it's not overriding but overloading
+    public static void var_args(int num) {
+      System.out.println(num);
+    }
+  
+    public static void main(String[] args) {
+      var_args(10);
+    }
+}
+```
+
+### Overriding wrt variable
+- In java no such concept of variable overriding.
+- variable resolution is based on reference type by the compiler.
+
+
+## super() vs this():
+The 1st line inside every constructor should be either super() or this() if we are not
+writing anything compiler will always generate super().
+
+- We have to take super() (or) this() only in the 1st line of constructor. If we are taking anywhere else we will get compile time error.
+- We can use either super() (or) this() but not both simultaneously.
+- We can use super() (or) this() only inside constructor. If we are using anywhere else we will get compile time error.
+
+Overloaded constructors :
+A class can contain more than one constructor and all these constructors having the
+same name but different arguments and hence these constructors are considered as
+overloaded constructors.
+
+```java
+class Test {
+  Test(double d){
+    System.out.println("double-argument constructor");
+  }
+  Test(int i) {
+    this(10.5);
+    System.out.println("int-argument constructor");
+  }
+  Test() {
+    this(10);
+    System.out.println("no-argument constructor");
+  }
+}
+```
+
+- Parent class constructor by default won't available to the Child. Hence Inheritance concept is not applicable for constructors and hence overriding
+concept also not applicable to the constructors. But constructors can be overloaded.
+- We can take constructor in any java class including abstract class also but we can't take constructor inside interface.
+
+> Note : When ever we are creating child class object automatically parent class constructor will be executed but parent object won't be created.
+
+
+
+
+### Object type casting
+**Type casting syntax:**
+A b = (c) d
+- Compiler check1: The type of `d` and `c` must have a relation, either child-parent, parent-child or same.
+- Compiler check2: The type of `c` either same as `A` or child of `A`
+- JVM check3: The underlying original object(runtime object)  of type `d` must be same as `c` or child of `c`
